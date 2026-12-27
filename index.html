@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Slide Dish</title><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#1d3f9f">
+<meta name="claude:search" content="밀어서 움직이는 주방 퍼즐 게임 Slide Dish의 시험판. 9×9 판에서 밥솥, 토스터, 타코야키 전함, 짬뽕 용, 번개 닭 같은 캐릭터를 골라 밀어서 움직이고, 같은 재료 넷을 먹여 족보를 완성한다. 폰에서 바로 해 볼 수 있는 스왑 매치 퍼즐 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d3f9f;overflow:hidden;overscroll-behavior:none;touch-action:none}
+canvas{display:block;outline:none;touch-action:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#1d3f9f;color:#fff;font:700 17px/1.5 sans-serif;text-align:center}
+#load b{font-size:26px;font-weight:900}.track{width:min(260px,70vw);height:16px;border-radius:9px;background:#132c73;overflow:hidden}#bar{height:100%;width:0;border-radius:9px;background:#ffc83d}
+#msg{min-height:3em;font-weight:500;color:#d3dfff}
+</style></head><body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div id="load" role="status"><b>Slide Dish</b><div class="track"><div id="bar"></div></div><div id="msg">불러오는 중</div></div>
+<script src="engine.js?v=9ea11dc911"></script>
+<script>
+{
+const $=i=>document.getElementById(i),SIZE={wasm:10084297,pck:12663204},got={wasm:0,pck:0},total=SIZE.wasm+SIZE.pck,mb=n=>(n/1048576).toFixed(0);
+const show=()=>{const n=Math.min(total,got.wasm+got.pck);$('bar').style.width=n/total*100+'%';$('msg').textContent=n<total?`불러오는 중 ${mb(n)} / ${mb(total)}MB`:'게임을 켜는 중'};
+const fail=e=>{$('msg').textContent='게임을 켜지 못했어요. '+(e&&e.message||e)};
+// 엔진은 압축해서 올려 두고 받으면서 푼다
+const real=window.fetch.bind(window);
+const count=(r,k)=>r.body.pipeThrough(new TransformStream({transform(c,t){got[k]+=c.byteLength;show();t.enqueue(c)}}));
+window.fetch=async(u,o)=>{const s=String(u&&u.url||u);
+  if(s.endsWith('.wasm')){const r=await real('engine.bin?v=9ea11dc911',o);if(!r.ok)throw new Error('엔진 파일 '+r.status);return new Response(count(r,'wasm').pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})}
+  if(s.endsWith('.pck')){const r=await real('game.bin?v=9ea11dc911',o);if(!r.ok)throw new Error('게임 파일 '+r.status);return new Response(count(r,'pck'))}
+  return real(u,o)};
+const missing=Engine.getMissingFeatures({threads:false});
+if(missing.length)fail(missing.join(', '));
+else new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'index',focusCanvas:true,fileSizes:{'index.pck':12663204,'index.wasm':39514754},gdextensionLibs:[],serviceWorker:''}).startGame({onPrintError:(...a)=>console.warn(...a)}).then(()=>$('load').remove(),fail);
+addEventListener('contextmenu',e=>e.preventDefault());
+}
+</script></body></html>
