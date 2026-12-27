@@ -27,7 +27,7 @@ window.fetch=async(u,o)=>{const s=String(u&&u.url||u);
   return real(u,o)};
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length)fail(missing.join(', '));
-else new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'index',focusCanvas:true,fileSizes:{'index.pck':12663204,'index.wasm':39514754},gdextensionLibs:[],serviceWorker:''}).startGame({onPrintError:(...a)=>console.warn(...a)}).then(()=>$('load').remove(),fail);
+else new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'index',focusCanvas:true,fileSizes:{'index.pck':12663204,'index.wasm':39514754},gdextensionLibs:[],serviceWorker:''}).startGame({onPrintError:(...a)=>console.warn(...a)}).then(()=>{$('load').remove();document.title='Slide Dish'},fail);
 addEventListener('contextmenu',e=>e.preventDefault());
 }
 </script></body></html>
